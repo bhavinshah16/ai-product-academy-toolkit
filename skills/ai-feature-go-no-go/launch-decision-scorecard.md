@@ -15,7 +15,7 @@
 | P95 response latency (end to end, normal and peak load) | [ ] | [ ] | [ ] | [ ] |
 | Cost per successful task (total cost ÷ successful tasks) | [ ] | [ ] | [ ] | [ ] |
 
-Write **UNKNOWN** in the evidence column when a latency or cost measurement is missing; never estimate it. A failed or unknown latency or cost gate rules out an unconditional go.
+Write **UNKNOWN** in the evidence column when a latency or cost measurement is missing; never estimate it. A failed or unknown latency or cost gate rules out an unconditional go. A team may mark either gate **N/A** only with a reason written in the threshold column and agreed before results are reviewed (for example, an offline batch feature where no user waits).
 
 ## Quality versus cost
 | Configuration | Task success (uncertainty) | Severe failures | P95 latency | Cost per successful task | Gates failed or unknown |

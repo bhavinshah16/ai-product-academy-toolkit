@@ -11,6 +11,8 @@ A go/no-go review is **not a launch pitch**. The question is not simply, "Look h
 2. **Reliability:** It responds appropriately to realistic variation: ambiguous requests, missing or conflicting context, different user segments, retrieval or tool errors, and other important edge cases.
 3. **Graceful failure:** When it cannot deliver the right answer or action, it makes uncertainty clear, asks, falls back, refuses, or hands off as appropriate — rather than bluffing or taking an unsafe action.
 
+**Alongside these, the review checks efficiency:** P95 response latency and cost per successful task against agreed thresholds (or N/A with a reason agreed in advance), and the trade-off between quality and cost. Efficiency never outweighs a failed value, reliability or safety gate.
+
 The "20 worst outputs" make hidden failure modes concrete, **not** statistically representative. Pair them with representative evaluations and launch thresholds to understand frequency and readiness.
 
 ## Start in 3 minutes — no coding required
@@ -49,7 +51,7 @@ cd ai-product-academy-toolkit
 - Slice-level results for important user groups, languages, tasks and contexts.
 - High-severity red-team cases, where applicable, and verification of guardrails/fallbacks.
 - Agreed launch thresholds, monitoring, rollback criteria and named decision-makers.
-- End-to-end P95 response latency (sample size, normal and peak load) and cost per successful task (total cost ÷ successful tasks), each against a threshold agreed before results are reviewed.
+- End-to-end P95 response latency (sample size, normal and peak load) and cost per successful task (total cost ÷ successful tasks), each against a threshold agreed before results are reviewed. A team may mark either gate N/A with a reason agreed in advance, for example an offline batch feature where no user waits.
 - A quality-versus-cost comparison of the candidate, the baseline and any alternatives considered. Missing latency or cost evidence is recorded as **unknown**, never estimated.
 
 The worst-20 set is a *diagnostic collection biased toward bad outcomes*. **Never use its counts to estimate real-world error rates.** For frequency estimates, analyze your separate representative evaluation data.

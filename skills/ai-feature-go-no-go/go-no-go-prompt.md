@@ -29,7 +29,9 @@ successful task (total cost divided by successful tasks, not cost per
 request). Compare quality versus cost across the configurations
 provided; lower cost never offsets a failed quality, safety or segment
 gate. If a latency or cost metric is missing, mark it UNKNOWN; never
-estimate it, and do not recommend an unconditional go.
+estimate it, and do not recommend an unconditional go. Accept N/A for
+a latency or cost gate only if the team recorded a reason before
+reviewing results; otherwise treat the gate as applicable.
 
 Draft a table:
 Failure type | Evidence | Consequence | Guardrail / test | Owner |
