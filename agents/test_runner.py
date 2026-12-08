@@ -16,6 +16,10 @@ class RunnerTests(unittest.TestCase):
         with patch.object(run, "generate") as generate:
             self.assertEqual(run.main(["ai-launch-reviewer", "--dry-run"]), 0)
             generate.assert_not_called()
+    def test_launch_reviewer_latency_cost_rules(self):
+        system, _ = run.build_messages("ai-launch-reviewer", "x")
+        for phrase in ("P95", "cost per successful task", "UNKNOWN", "N/A", "quality versus cost"):
+            self.assertIn(phrase, system)
     def test_size_limit(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "large.txt"

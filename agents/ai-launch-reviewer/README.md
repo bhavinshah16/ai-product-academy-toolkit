@@ -2,6 +2,8 @@
 
 Review AI feature release readiness. By [Dr. Marily Nika](../../ABOUT.md).
 
+It checks quality, safety and readiness gates, plus P95 response latency, cost per successful task and the quality-versus-cost trade-off. Missing latency or cost evidence is marked unknown, never estimated; a team may mark either gate N/A with a reason agreed before results are reviewed. These rules match the portable [AI Feature Go/No-Go skill](../../skills/ai-feature-go-no-go/SKILL.md).
+
 ## Run locally
 From the repository root, follow the [Agent Lab setup](../README.md), then preview with no API calls:
 
