@@ -18,7 +18,7 @@ The "20 worst outputs" make hidden failure modes concrete, **not** statistically
 2. Click [worst-20-template.csv](worst-20-template.csv) → **Raw** → save the file; open it in Google Sheets or Excel. Replace the illustrative rows with *de-identified* failures from realistic testing. Aim for 20 diverse, high-risk examples, not 20 duplicates.
 3. Use the [failure taxonomy](failure-taxonomy.md) to label the cases and [decision scorecard](launch-decision-scorecard.md) to record launch criteria, owner, guardrail, and decision.
 4. Optionally copy the [analysis prompt](go-no-go-prompt.md) into ChatGPT or Claude with sanitized cases.
-5. Walk through the [fictional meeting assistant example](example-meeting-assistant.md).
+5. Walk through the [fictional meeting assistant example](example-meeting-assistant.md), then the [fictional latency and cost review](example-latency-cost-review.md).
 
 **Want a summary generated from CSV?** Download this folder (or clone the repository) and run Python 3.9+:
 
@@ -49,6 +49,8 @@ cd ai-product-academy-toolkit
 - Slice-level results for important user groups, languages, tasks and contexts.
 - High-severity red-team cases, where applicable, and verification of guardrails/fallbacks.
 - Agreed launch thresholds, monitoring, rollback criteria and named decision-makers.
+- End-to-end P95 response latency (sample size, normal and peak load) and cost per successful task (total cost ÷ successful tasks), each against a threshold agreed before results are reviewed.
+- A quality-versus-cost comparison of the candidate, the baseline and any alternatives considered. Missing latency or cost evidence is recorded as **unknown**, never estimated.
 
 The worst-20 set is a *diagnostic collection biased toward bad outcomes*. **Never use its counts to estimate real-world error rates.** For frequency estimates, analyze your separate representative evaluation data.
 
@@ -78,5 +80,7 @@ Start the relevant agent in your project and ask: "Use the ai-feature-go-no-go s
 
 ## Try it
 Use the fictional example in the [review kit](example-meeting-assistant.md). With only diagnostic cases and no representative evidence, the expected outcome is insufficient evidence or no-go if a blocker is established; never an unconditional go.
+
+The [latency and cost example](example-latency-cost-review.md) compares three fictional configurations on quality, P95 latency and cost per successful task, and shows how an unmeasured metric is marked unknown.
 
 Do not upload confidential data. The skill provides a recommendation, not launch authorization. See repository reuse terms.

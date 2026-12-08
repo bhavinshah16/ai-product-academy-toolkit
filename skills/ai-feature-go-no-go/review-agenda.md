@@ -4,7 +4,7 @@
 
 **Purpose:** This is not a pitch to launch. Demonstrate: **(1)** real user value, **(2)** reliable handling of realistic variation, and **(3)** appropriate behavior when the model or workflow is uncertain or wrong.
 
-**Pre-read:** user outcome and demo, representative eval results by segment, 20 diverse realistic failures (de-identified), predefined thresholds, edge-case and tool-failure tests, fallback and guardrail verification, monitoring and rollback plan.
+**Pre-read:** user outcome and demo, representative eval results by segment, 20 diverse realistic failures (de-identified), predefined thresholds, edge-case and tool-failure tests, fallback and guardrail verification, monitoring and rollback plan, P95 response latency (normal and peak load) and cost per successful task against agreed thresholds, quality-versus-cost comparison of the configurations considered. Mark any missing latency or cost measurement **UNKNOWN**.
 
 | Time | Section | Required output |
 |---|---|---|
@@ -20,6 +20,8 @@
 - Does the product respond appropriately to ambiguity, missing or conflicting context, and failures in retrieval/tools?
 - Could the system bluff or act when it should ask, refuse or defer?
 - Are we evaluating the full product stack, including tools and retrieval?
+- Is P95 latency measured end to end, at realistic and peak load, and does it meet the agreed threshold?
+- What does each *successful* task cost, and would a cheaper configuration still pass every quality, safety and segment gate?
 - Which evidence or test would change our decision?
 
 ## Decision record
@@ -30,6 +32,8 @@
 **Unresolved blockers:** [ ]
 
 **Conditions and verification owners:** [ ]
+
+**Latency and cost gates (P95, cost per successful task — pass / fail / unknown):** [ ]
 
 **Production alerting and rollback thresholds:** [ ]
 

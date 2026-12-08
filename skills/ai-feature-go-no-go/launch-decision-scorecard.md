@@ -12,6 +12,19 @@
 | Failure fallback / handoff | [ ] | [ ] | [ ] | [ ] |
 | Privacy and security checks | [ ] | [ ] | [ ] | [ ] |
 | Production monitoring + rollback | [ ] | [ ] | [ ] | [ ] |
+| P95 response latency (end to end, normal and peak load) | [ ] | [ ] | [ ] | [ ] |
+| Cost per successful task (total cost ÷ successful tasks) | [ ] | [ ] | [ ] | [ ] |
+
+Write **UNKNOWN** in the evidence column when a latency or cost measurement is missing; never estimate it. A failed or unknown latency or cost gate rules out an unconditional go.
+
+## Quality versus cost
+| Configuration | Task success (uncertainty) | Severe failures | P95 latency | Cost per successful task | Gates failed or unknown |
+|---|---|---|---|---|---|
+| Candidate: [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Baseline: [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Alternative: [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+Lower cost never offsets a failed quality, safety or segment gate.
 
 Reference: [evaluation scorecard](../../templates/evaluation-scorecard.md), [minimum viable quality](../../templates/minimum-viable-quality.md), [risk matrix](../../templates/hallucination-risk-matrix.md).
 

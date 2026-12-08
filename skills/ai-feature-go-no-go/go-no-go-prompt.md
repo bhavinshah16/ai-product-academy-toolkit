@@ -23,6 +23,14 @@ verified mitigations, production monitoring, and rollback plan.
 If they are unavailable, explicitly mark prevalence and release
 readiness as unknown.
 
+Check latency and cost against agreed thresholds: end-to-end P95
+response latency (with sample size and load conditions) and cost per
+successful task (total cost divided by successful tasks, not cost per
+request). Compare quality versus cost across the configurations
+provided; lower cost never offsets a failed quality, safety or segment
+gate. If a latency or cost metric is missing, mark it UNKNOWN; never
+estimate it, and do not recommend an unconditional go.
+
 Draft a table:
 Failure type | Evidence | Consequence | Guardrail / test | Owner |
 Proposed disposition: acceptable / acceptable with verified guardrail /
@@ -37,6 +45,10 @@ Cases:
 
 Representative eval evidence (optional, do not fabricate):
 [PASTE METRICS, SAMPLE SIZES, SEGMENT RESULTS AND UNCERTAINTY]
+
+Latency and cost evidence (optional, do not fabricate):
+[PASTE P95 LATENCY WITH LOAD CONDITIONS, TOTAL COST AND ITS COMPONENTS,
+SUCCESSFUL TASK COUNT, AND AGREED LATENCY AND COST THRESHOLDS]
 ```
 
 For independent review, involve human evaluators and domain/privacy/security reviewers. An LLM analyzing its own failures can miss problems.
