@@ -267,26 +267,38 @@ Weighted score uses weights 20,12,10,10,10,10,8,8,6,6% and baseline survival P =
 
 STRATEGY: rate the fit (1–5) of each of these 9 paths, pick a primary and a backup: ${PATHS.join('; ')}.
 
-Return ONLY one JSON object, no prose, no code fences, with exactly these keys:
+Return ONLY one valid JSON object: no prose before or after, no code fences, no comments. Keep it compact (under about 14,000 characters): short fields, at most 15 sources. Counts: snapshot 8–10 rows (revenue, growth, gross margin, operating margin, FCF, cash/debt, headcount, pricing model, key products, valuation); factors exactly 10 (ids 1–10); analogues 1–3; signposts 5–8; strategy.fits exactly 9 (one per path); summary at most 5; bull and bear 3–5 each. Use exactly this shape:
 {"company":"official name","resolvedAs":"which entity, one sentence","ticker":"or empty","status":"public|private|subsidiary","sector":"short","oneLiner":"what it does, one sentence","verdict":"one punchy, specific sentence on its fate",
-"summary":["≤5 bullets, each one sentence"],
-"snapshot":[{"label":"Revenue","value":"$X (FY2025)","estimate":false}  // 8–10 rows: revenue, growth, gross margin, operating margin, FCF, cash/debt, headcount, pricing model, key products, valuation/market cap],
-"competitors":{"incumbents":[{"name":"","note":"≤15 words"}],"aiNatives":[{"name":"","note":"funding/traction"}],"labs":[{"name":"","note":""}],"diy":"one or two sentences"},
-"factors":[{"id":1,"score":3,"evidence":"1–2 sentences with specific facts"}  // all 10],
+"summary":["one sentence"],
+"snapshot":[{"label":"Revenue","value":"$X (FY2025)","estimate":false}],
+"competitors":{"incumbents":[{"name":"","note":"under 15 words"}],"aiNatives":[{"name":"","note":"funding/traction"}],"labs":[{"name":"","note":""}],"diy":"one or two sentences"},
+"factors":[{"id":1,"score":3,"evidence":"1–2 sentences with specific facts"}],
 "moats":{"atoms":1,"rights":1,"trust":1,"network":1,"embedment":1},
 "adjustments":[{"points":5,"reason":""}],
 "outcomes":{"thrives":0,"diminished":0,"acquired":0,"perishes":0},
 "likelyAcquirers":["name: rationale"],
 "confidence":"low|medium|high","confidenceNote":"one sentence on data completeness",
-"analogues":[{"name":"","fate":"how it fared","lesson":"what it implies here"}  // 1–3],
-"bull":["3–5 bullets"],"bear":["3–5 bullets"],
+"analogues":[{"name":"","fate":"how it fared","lesson":"what it implies here"}],
+"bull":["one sentence"],"bear":["one sentence"],
 "premortemHeadline":"a newspaper headline from 2030 announcing its demise","premortem":"one paragraph: it's 2030 and the company is gone, what happened?",
-"strategy":{"primary":"one of the 9 path names","backup":"one of the 9 path names","why":"tie to specific factor scores","stop":["what to stop doing"],"m12":["milestones"],"m24":["milestones"],"m36":["milestones"],"org":"org and talent changes","kill":["signals to switch to backup"],"fits":[{"path":"exact path name","fit":3,"note":"≤12 words"}  // all 9]},
-"signposts":[{"signal":"observable indicator","direction":"up|down","note":"why it would move the odds"}  // 5–8],
-"investorLens":"2–3 sentences: what the valuation implies and whether this view is more or less pessimistic than the market (public only; otherwise about the private valuation). Analysis, not advice.",
-"sources":[{"title":"","url":"https://..."}  // the pages you relied on]}`}
+"strategy":{"primary":"one of the 9 path names","backup":"one of the 9 path names","why":"tie to specific factor scores","stop":["what to stop doing"],"m12":["milestones"],"m24":["milestones"],"m36":["milestones"],"org":"org and talent changes","kill":["signals to switch to backup"],"fits":[{"path":"exact path name","fit":3,"note":"under 12 words"}]},
+"signposts":[{"signal":"observable indicator","direction":"up|down","note":"why it would move the odds"}],
+"investorLens":"2–3 sentences: what the valuation implies and whether this view is more or less pessimistic than the market (for private companies, about the last private valuation). Analysis, not advice.",
+"sources":[{"title":"","url":"https://..."}]}
+Even if the company is obscure, private or ambiguous, still return this JSON: pick the most likely entity, mark estimates, and set confidence to low rather than asking a question.`}
 
-function parse(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('no json');return JSON.parse(t.slice(a,b+1))}
+const KEYS='company, resolvedAs, ticker, status, sector, oneLiner, verdict, summary, snapshot, competitors, factors (10), moats, adjustments, outcomes, likelyAcquirers, confidence, confidenceNote, analogues, bull, bear, premortemHeadline, premortem, strategy (with fits for all 9 paths), signposts, investorLens, sources';
+function clean(t){
+ t=String(t||'').replace(/```(?:json)?/gi,'');
+ let o='',q=false,e=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){o+=c;if(e)e=false;else if(c==='\\')e=true;else if(c==='"')q=false;continue}
+  if(c==='"'){q=true;o+=c;continue}
+  if(c==='/'&&t[i+1]==='/'){while(i<t.length&&t[i]!=='\n')i++;o+='\n';continue}
+  o+=c}
+ return o.replace(/,(\s*[}\]])/g,'$1');
+}
+function parse(t){const c=clean(t),a=c.indexOf('{'),b=c.lastIndexOf('}');if(a<0||b<a)throw new Error('no JSON object found');const r=JSON.parse(c.slice(a,b+1));if(!r||typeof r!=='object'||Array.isArray(r))throw new Error('not an object');return r}
 
 /* rendering */
 const li=x=>arr(x).map(s=>`<li>${esc(s)}</li>`).join('');
@@ -425,8 +437,18 @@ function loading(on,name){
  if(on){const t0=Date.now();let i=0;$('#lname').textContent='Assessing '+name;$('#ticker').textContent=TICK[0];$('#chars').textContent='0';$('#needle').style.transform='';$('#gval').textContent='…';$('#gval').style.color='';$('#gst').textContent='Sniffing out the evidence';
   timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#elapsed').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s%6===0&&s)$('#ticker').textContent=TICK[++i%TICK.length]},1000)}
 }
-function fail(msg){$('#errbox').innerHTML=`<div class="err">${esc(msg)}</div>`;if(state.report)gauge(compute(state.report).surv);else gauge(null)}
+function fail(msg,info){
+ const d=info?JSON.stringify(info,null,1):'';
+ $('#errbox').innerHTML=`<div class="err"><p style="margin:0 0 8px">${esc(msg)}</p>${d?`<details><summary>Technical details</summary><pre class="small" style="white-space:pre-wrap">${esc(d)}</pre><button type="button" id="copyerr">Copy details</button> <span class="small mute" id="copyerrn"></span></details>`:''}</div>`;
+ if(d)$('#copyerr').onclick=async()=>{try{await navigator.clipboard.writeText(d);$('#copyerrn').textContent='Copied'}catch{$('#copyerrn').textContent='Select the text above to copy it'}};
+ if(state.report)gauge(compute(state.report).surv);else gauge(null)}
 
+async function repair(raw,truncated){
+ const p=`The text below was meant to be ONE valid JSON object with a company assessment${truncated?', but it was cut off before the end':''}. Return ONLY that JSON object, valid and complete, with no prose, comments or code fences. Fix any syntax errors${truncated?', close every open string, array and object, and fill missing keys briefly from what is already there':''}. Keep every fact and URL as written; shorten long text if needed so the whole object fits. Required keys: ${KEYS}.\n\nTEXT:\n${String(raw).slice(0,60000)}`;
+ const res=await sample(p,{modelTier:'default',signal:ctrl.signal});
+ return parse(res.text||'');
+}
+let lastErr=null;
 async function run(force){
  const name=$('#q').value.trim();if(!name)return $('#q').focus();
  state.q=name;snap();$('#errbox').innerHTML='';
@@ -435,19 +457,30 @@ async function run(force){
  ctrl?.abort();ctrl=new AbortController();
  loading(true,name);$('#loading').scrollIntoView({behavior:'smooth',block:'center'});
  let ws=false;try{ws=!!(await sample.limits()).webSearch}catch{}
+ const t0=Date.now(),info={company:name,webSearch:ws,stage:'research'};
  try{
   const res=await sample(prompt(name),{webSearch:ws,modelTier:'complex',signal:ctrl.signal,onText:({text})=>{$('#chars').textContent=(text||'').length.toLocaleString()}});
-  let r;try{r=parse(res.text||'')}catch{throw{message:res.truncated?'The research ran too long and was cut off. Please try again.':'Claude answered in an unexpected format. Please try again.'}}
+  const raw=res.text||'';Object.assign(info,{truncated:!!res.truncated,length:raw.length,head:raw.slice(0,400),tail:raw.slice(-300)});
+  let r;
+  try{r=parse(raw)}catch(pe){
+   info.parseError=pe.message;info.stage='repair';
+   $('#ticker').textContent=res.truncated?'The field notes ran long. Tidying them up…':'Tidying up the field notes…';
+   try{r=await repair(raw,res.truncated)}catch(re){info.repairError=re?.message||String(re);if(re?.code)throw re;
+    throw{message:res.truncated?'The research ran too long and was cut off, and the automatic repair did not work. Please try again.':'Claude answered in a format the page could not read, and the automatic repair did not work. Please try again.'}}
+  }
   r._key=keyOf(name);
   if(!arr(r.factors).length)throw{message:'The assessment came back without factor scores. Please try again.'};
-  const seen=new Set(arr(r.sources).map(s=>s.url));arr(res.sources).forEach(s=>{if(s&&href(s.url)&&!seen.has(s.url)){seen.add(s.url);(r.sources=arr(r.sources)).push({title:s.title,url:s.url})}});
+  const seen=new Set(arr(r.sources).map(s=>s.url));arr(res.sources).forEach(s=>{if(arr(r.sources).length<25&&s&&href(s.url)&&!seen.has(s.url)){seen.add(s.url);(r.sources=arr(r.sources)).push({title:s.title,url:s.url})}});
   if(!ws)r.confidenceNote=((r.confidenceNote||'')+' Web search was unavailable, so this assessment relies on Claude\u2019s background knowledge.').trim();
   loading(false);show(r,Date.now(),true);save(r);
  }catch(e){loading(false);
+  Object.assign(info,{seconds:Math.round((Date.now()-t0)/1000),code:e?.code,error:e?.message||String(e)});
+  if(e?.text&&!info.head)Object.assign(info,{length:e.text.length,head:e.text.slice(0,400),tail:e.text.slice(-300)});
+  lastErr=info;
   if(e?.name==='AbortError'||ctrl.signal.aborted)return fail('Assessment cancelled.');
-  if(e?.code==='not_granted')return fail('Claude access was not granted for this page, so it cannot research new companies. You can still browse the collection.');
-  if(e?.code==='rate_limited')return fail('You have hit your Claude usage limit for now. Try again a little later.');
-  fail(e?.message||'Something went wrong during the assessment. Please try again.')}
+  if(e?.code==='not_granted')return fail('Claude access was not granted for this page, so it cannot research new companies. You can still browse the collection.',info);
+  if(e?.code==='rate_limited')return fail('You have hit your Claude usage limit for now. Try again a little later.',info);
+  fail(e?.code?`Claude could not finish the research (${e.code}${e.message?': '+e.message:''}). Please try again in a minute.`:(e?.message||'Something went wrong during the assessment. Please try again.'),info)}
 }
 $('#ask').addEventListener('submit',e=>{e.preventDefault();run(false)});
 $('#cancel').addEventListener('click',()=>ctrl?.abort());
