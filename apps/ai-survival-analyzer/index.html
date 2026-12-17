@@ -37,6 +37,7 @@ header.hero{border-bottom:1px solid var(--line);padding:clamp(24px,4vw,56px) 0 3
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 .kicker{font-style:italic;color:var(--red);margin:0 0 10px}
+.byline{margin:10px 0 0;font-size:15px;color:var(--mute)}.byline a{font-weight:600}
 .lede{font-size:18px;max-width:34em;margin:14px 0 22px}
 form.ask{display:flex;gap:10px;flex-wrap:wrap}
 form.ask input{flex:1 1 220px;font-size:17px;min-height:50px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -147,6 +148,7 @@ footer{padding:28px 0 48px;font-size:14px;color:var(--mute)}
   <div>
    <p class="kicker">A field guide to companies in the age of 10x AI</p>
    <h1>Will it survive when AI gets ten times better?</h1>
+   <p class="byline">Created by: <a href="https://www.linkedin.com/in/bhavinshah16/" target="_blank" rel="noopener">Bhavin Shah</a></p>
    <p class="lede">Name a company. Claude researches it live, scores ten moat factors, gives it a conservation status, writes its 2030 obituary just in case, then prescribes a survival strategy.</p>
    <form class="ask" id="ask">
     <input id="q" name="q" autocomplete="off" placeholder="Company name, e.g. Duolingo" aria-label="Company name" maxlength="80">
@@ -202,7 +204,7 @@ const FN=[
  ["Agent disintermediation","Called by agents, or routed around?"],
  ["Financial capacity","Cash, free cash flow, debt"],
  ["AI execution & leadership","Shipping real AI, with urgency"]];
-const MO=[["atoms","Atoms"],["rights","Rights"],["trust","Trust"],["network","Network"],["embedment","Embedment"]];
+const MO=[["atoms","Atoms","Physical assets, logistics, hardware or supply that software cannot copy."],["rights","Rights","Exclusive data, content, IP or licenses that AI models cannot get."],["trust","Trust","Regulatory licenses, liability or capital at risk that customers rely on."],["network","Network","Two-sided networks or owned distribution that agents cannot route around."],["embedment","Embedment","Core data and workflows so deeply embedded they are painful to rip out."]];
 const PATHS=["AI-native rebuild","Reprice","Become the agent layer","Move down into the moat","Vertical narrowing","Roll-up / consolidation","Sell","Harvest","Full pivot"];
 const BANDS=[[0,30,"Critically endangered","Critically endangered","var(--red)"],[30,50,"Endangered","Endangered","var(--red2)"],[50,65,"Vulnerable","Vulnerable","var(--grey)"],[65,80,"Near threatened","Near threatened","var(--blue2)"],[80,100,"Least concern","Least concern","var(--blue)"]];
 const TICK=["Reading the latest annual report…","Listening to the last earnings calls…","Counting the seats an agent could fill…","Asking whether a customer could just use an agent…","Measuring the moat with a very long stick…","Tracking AI-native predators and their funding…","Checking what the frontier labs could bundle…","Weighing cash, debt and runway…","Interviewing the bull…","Interviewing the bear…","Drafting the 2030 obituary, just in case…","Scoring ten factors, harshly…","Choosing a survival strategy…"];
@@ -333,7 +335,7 @@ function render(r,at){
    <div><span class="small mute">Confidence</span><b>${esc(r.confidence||'–')}</b></div>
   </div>
   <p class="small mute">${esc(r.confidenceNote)}</p>
-  <div class="tools"><button type="button" id="copyv">Copy verdict</button><button type="button" id="fresh">Run a fresh assessment</button><span class="small mute" id="copied">${date?'Assessed '+esc(date):''}</span></div>
+  <div class="tools"><button type="button" id="copyv">Copy verdict</button><button type="button" id="pdfb"${dl?'':' hidden'}>Download PDF</button><button type="button" id="fresh">Run a fresh assessment</button><span class="small mute" id="copied">${date?'Assessed '+esc(date):''}</span></div>
  </div>
 </div></section>
 
@@ -357,7 +359,7 @@ function render(r,at){
   <div><div class="dots">${[1,2,3,4,5].map(k=>`<i class="${k<=x.score?'on':''}"></i>`).join('')}</div><div class="track"><i data-w="${x.score/5*100}"></i></div></div>
   <div class="ev">${esc(x.evidence)}</div></div>`}).join('')}
  <h3 style="margin-top:34px">Moat families</h3><p class="mute small">Most survivors are strong in at least two.</p>
- <div class="moats">${MO.map(([k,n])=>{const s=clamp(num((r.moats||{})[k],1),1,5);return `<div style="--c:${s>=4?'var(--blue)':s<=2?'var(--red)':'var(--grey)'}"><b>${n}</b> ${s}/5 ${s>=4?'<span class="tag">strong</span>':''}<div class="track"><i data-w="${s*20}"></i></div></div>`}).join('')}</div>
+ <div class="moats">${MO.map(([k,n,d])=>{const s=clamp(num((r.moats||{})[k],1),1,5);return `<div style="--c:${s>=4?'var(--blue)':s<=2?'var(--red)':'var(--grey)'}"><b>${n}</b> ${s}/5 ${s>=4?'<span class="tag">strong</span>':''}<span class="small mute" style="display:block;margin-top:2px">${d}</span><div class="track"><i data-w="${s*20}"></i></div></div>`}).join('')}</div>
  <div class="math">
   <div><span class="small mute">Weighted score S</span><b>${m.S.toFixed(2)}</b><span class="small mute">out of 5</span></div>
   <div><span class="small mute">Formula odds</span><b>${Math.round(m.P)}%</b><span class="small mute">1/(1+e<sup>−1.8(S−3)</sup>)</span></div>
@@ -406,6 +408,7 @@ function show(r,at,scroll){
  gauge(m.surv);
  $('#copyv').onclick=async()=>{const st=r.strategy||{};const t=`${r.company}: ${m.surv}% odds of surviving 10x AI (${band(m.surv)[3]}). Thrives ${m.o[0]}% · Diminished ${m.o[1]}% · Acquired ${m.o[2]}% · Perishes ${m.o[3]}%. Recommended path: ${st.primary||'–'}. ${r.verdict||''}`;
   try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copied'}catch{$('#copied').textContent=t}};
+ $('#pdfb').onclick=exportPdf;
  $('#fresh').onclick=()=>{$('#q').value=r.company||state.q;run(true)};
  if(location.hash.slice(1)!==state.key)try{location.hash=state.key}catch{}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+'%';io.unobserve(e.target)}}),{threshold:.2});
@@ -495,7 +498,89 @@ function start(d){d=d||{};if(d.q){state.q=d.q;$('#q').value=d.q}if(d.report){try
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 drawRows();$('#rows').innerHTML='<p class="mute small">Opening the collection…</p>';
 
+/* pdf export */
+let dl=null,jsp=null;
+function loadPdfLib(){if(window.jspdf)return Promise.resolve(window.jspdf);return jsp||(jsp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('PDF library missing'));s.onerror=()=>{jsp=null;no(new Error('PDF library failed to load'))};document.head.appendChild(s)}))}
+const HEX={'var(--red)':'#c1121f','var(--red2)':'#e88a90','var(--grey)':'#a9adb7','var(--blue2)':'#8fb5d8','var(--blue)':'#0b4f8a'};
+const pt1=t=>String(t??'').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2026/g,'...').replace(/\u2265/g,'>=').replace(/\u2264/g,'<=').replace(/\u2192/g,'->').replace(/\u00b7/g,'-').replace(/[^\x09\x0a\x0d\x20-\x7e\u00a0-\u00ff\u20ac]/g,'');
+function buildPdf(r,at){
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),m=compute(r),b=band(m.surv),st=r.strategy||{};
+ const W0=doc.internal.pageSize.getWidth(),H0=doc.internal.pageSize.getHeight(),L=48,R0=W0-48,CW=R0-L;let y=56;
+ const ink='#10131a',mute='#5a6070';
+ const col=c=>doc.setTextColor(c);const fill=c=>doc.setFillColor(c);
+ const need=h=>{if(y+h>H0-56){doc.addPage();y=56}};
+ const txt=(t,{size=10.5,bold=false,italic=false,color=ink,x=L,w=CW,lh=1.4,gap=4}={})=>{t=pt1(t);if(!t)return;doc.setFont('helvetica',bold&&italic?'bolditalic':bold?'bold':italic?'italic':'normal');doc.setFontSize(size);col(color);const ls=doc.splitTextToSize(t,w);for(const l of ls){need(size*lh);doc.text(l,x,y+size);y+=size*lh}y+=gap};
+ const h2=t=>{need(60);y+=10;doc.setDrawColor('#d9dce3');doc.setLineWidth(.6);doc.line(L,y,R0,y);y+=12;txt(t,{size:16,bold:true,gap:6})};
+ const h3=t=>{need(36);txt(t,{size:11.5,bold:true,gap:2})};
+ const bullets=(l,o={})=>arr(l).forEach(s=>{const z=o.size||10.5;need(z*1.4*2);doc.setFont('helvetica','normal');doc.setFontSize(z);col(o.color||ink);doc.text('-',L+(o.indent||0),y+z);txt(s,{...o,x:L+12+(o.indent||0),w:CW-12-(o.indent||0)})});
+ const bar=(x,yy,w,h,frac,c)=>{fill('#e3e5ea');doc.roundedRect(x,yy,w,h,h/2,h/2,'F');if(frac>0){fill(c);doc.roundedRect(x,yy,Math.max(h,w*frac),h,h/2,h/2,'F')}};
+ /* header */
+ txt('AI SURVIVAL FIELD GUIDE  -  a company in a world of 10x better AI',{size:8.5,bold:true,color:'#c1121f',gap:8});
+ txt(r.company||state.q,{size:26,bold:true,lh:1.15,gap:4});
+ txt([r.sector,r.status,r.ticker].filter(Boolean).join('  -  '),{size:10,color:mute,gap:2});
+ txt(r.oneLiner,{size:10.5,italic:true,color:mute,gap:12});
+ need(90);const hy=y;
+ doc.setFont('helvetica','bold');doc.setFontSize(46);col(HEX[b[4]]);doc.text(m.surv+'%',L,hy+44);
+ doc.setFontSize(11);doc.text(b[3].toUpperCase(),L,hy+62);doc.setFont('helvetica','normal');col(mute);doc.setFontSize(9.5);doc.text('survival odds',L,hy+76);
+ const ox=L+170,ow=R0-ox,oc=[['Thrives','#0b4f8a',m.o[0]],['Survives, diminished','#8fb5d8',m.o[1]],['Acquired','#a9adb7',m.o[2]],['Perishes','#c1121f',m.o[3]]];
+ doc.setFont('helvetica','bold');doc.setFontSize(10.5);col(ink);doc.text('How it ends',ox,hy+12);
+ let cx=ox;oc.forEach(([,c,v])=>{const w=ow*v/100;if(w>0){fill(c);doc.rect(cx,hy+20,w,22,'F');if(v>=8){doc.setTextColor('#ffffff');doc.setFontSize(9);doc.text(v+'%',cx+w/2,hy+35,{align:'center'})}cx+=w}});
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);oc.forEach(([n,c,v],i)=>{const lx=ox+(i%2)*(ow/2),ly=hy+56+Math.floor(i/2)*13;fill(c);doc.rect(lx,ly-7,7,7,'F');col(ink);doc.text(`${n} ${v}%`,lx+11,ly)});
+ y=hy+96;
+ const kv=[['Recommended path',st.primary||'-'],['Backup',st.backup||'-'],['Confidence',r.confidence||'-'],['Assessed',at?new Date(at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'-']];
+ kv.forEach(([k,v],i)=>{const x=L+i*(CW/4);doc.setFontSize(8.5);col(mute);doc.setFont('helvetica','normal');doc.text(k,x,y);doc.setFontSize(11);col(ink);doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(pt1(v),CW/4-10)[0],x,y+15)});
+ y+=30;
+ txt(r.verdict,{size:13,bold:true,lh:1.3,gap:8});
+ bullets(r.summary);
+ /* field notes */
+ h2('Field notes');
+ arr(r.snapshot).forEach(x=>{need(30);const y0=y;txt(x.label,{bold:true,w:150,gap:0,size:10});const y1=y;y=y0;txt(x.value+(x.estimate?' (estimate)':''),{x:L+160,w:CW-160,gap:0,size:10});y=Math.max(y,y1)+5});
+ /* predators */
+ h2('Predators and rivals');
+ const comp=r.competitors||{};[['Incumbents',comp.incumbents],['AI-native startups',comp.aiNatives],['Frontier labs and hyperscalers',comp.labs]].forEach(([t,l])=>{h3(t);arr(l).forEach(x=>txt(`${pt1(x.name)}: ${pt1(x.note)}`,{size:10,gap:2}));y+=4});
+ h3('Just ask an agent');txt(comp.diy,{size:10});
+ /* anatomy */
+ h2('Anatomy: ten survival traits');
+ txt(`Each trait is scored 1-5, where 5 is best for survival. Weighted score S = ${m.S.toFixed(2)}; formula odds ${Math.round(m.P)}%; judgment adjustments ${m.adj>0?'+':''}${Math.round(m.adj)} pts; final survival odds ${m.surv}%.`,{size:9.5,color:mute,gap:8});
+ m.f.forEach((x,i)=>{need(40);const c=x.score>=4?'#0b4f8a':x.score<=2?'#c1121f':'#a9adb7';const y0=y;txt(`${FN[i][0]}  (weight ${W[i]}%)`,{bold:true,size:10,w:CW-130,gap:0});bar(R0-120,y0+3,90,7,x.score/5,c);doc.setFontSize(9.5);doc.setFont('helvetica','bold');col(c);doc.text(x.score+'/5',R0,y0+10,{align:'right'});txt(x.evidence,{size:9.5,color:'#333842',gap:7})});
+ m.adjs.forEach(a=>txt(`Adjustment ${a.points>0?'+':''}${a.points}: ${pt1(a.reason)}`,{size:9.5,italic:true,color:mute,gap:3}));
+ h3('Moat families');txt('Most survivors are strong in at least two.',{size:9.5,color:mute,gap:4});
+ MO.forEach(([k,n,d])=>{need(30);const s=clamp(num((r.moats||{})[k],1),1,5),c=s>=4?'#0b4f8a':s<=2?'#c1121f':'#a9adb7',y0=y;txt(`${n}  ${s}/5`,{bold:true,size:10,gap:0,w:120});bar(L+130,y0+3,120,7,s/5,c);y=y0;txt(d,{x:L+265,w:CW-265,size:9.5,color:mute,gap:5});y=Math.max(y,y0+16)});
+ /* fossils */
+ h2('The fossil record');arr(r.analogues).forEach(a=>{h3(a.name);txt(a.fate,{size:10,gap:1});txt('Lesson: '+pt1(a.lesson),{size:10,italic:true,color:mute})});
+ h2('The bull, the bear, and the obituary');
+ h3('Why it wins');bullets(r.bull,{size:10});y+=4;h3('Why it dies');bullets(r.bear,{size:10});y+=6;
+ need(80);fill('#f7f3ea');const py=y;
+ const pl=doc.splitTextToSize(pt1(r.premortem),CW-28);doc.setFontSize(10);const ph=60+pl.length*14;
+ if(py+ph<H0-56){doc.rect(L,py,CW,ph,'F');y=py+10;txt('THE 2030 GAZETTE  -  a pre-mortem, imagined, not reported',{x:L+14,w:CW-28,size:8,bold:true,color:mute,gap:4});txt(r.premortemHeadline,{x:L+14,w:CW-28,size:15,bold:true,lh:1.2,gap:4});txt(r.premortem,{x:L+14,w:CW-28,size:10});y=py+ph+8}
+ else{txt('THE 2030 GAZETTE  -  a pre-mortem, imagined, not reported',{size:8,bold:true,color:mute});txt(r.premortemHeadline,{size:15,bold:true,lh:1.2});txt(r.premortem,{size:10})}
+ /* plan */
+ h2('Survival plan: '+pt1(st.primary||''));
+ txt('All nine strategic paths, by fit (1-5). Backup: '+pt1(st.backup||'none')+'.',{size:9.5,color:mute,gap:6});
+ PATHS.forEach(p=>{const x=arr(st.fits).find(f=>String(f.path||'').toLowerCase()===p.toLowerCase())||{},f=clamp(num(x.fit,1),1,5),pick=String(st.primary||'').toLowerCase()===p.toLowerCase();need(16);const y0=y;txt(p+(pick?' (chosen)':''),{bold:true,size:9.5,w:170,gap:0,color:pick?'#c1121f':ink});bar(L+180,y0+3,110,7,f/5,pick?'#c1121f':'#8fb5d8');y=y0;txt(x.note||'',{x:L+305,w:CW-305,size:9,color:mute,gap:3});y=Math.max(y,y0+14)});
+ y+=4;h3('Why this path');txt(st.why,{size:10});
+ h3('Stop doing');bullets(st.stop,{size:10});h3('Kill criteria');bullets(st.kill,{size:10});
+ [['12 months',st.m12],['24 months',st.m24],['36 months',st.m36]].forEach(([t,l])=>{h3(t);bullets(l,{size:10})});
+ h3('Org and talent');txt(st.org,{size:10});
+ h2('Signposts to watch');arr(r.signposts).forEach(s=>{const up=String(s.direction).toLowerCase()==='up';txt(`${up?'[+] Raises odds':'[-] Lowers odds'}: ${pt1(s.signal)}`,{bold:true,size:10,gap:1,color:up?'#0b4f8a':'#c1121f'});txt(s.note,{size:9.5,color:'#333842',gap:5})});
+ h3('Investor lens');txt(r.investorLens,{size:10});
+ const srcs=arr(r.sources).filter(s=>href(s.url));
+ if(srcs.length){h2('Sources');srcs.forEach((s,i)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);const ls=doc.splitTextToSize(`${i+1}. ${pt1(s.title||s.url)}`,CW);need(ls.length*12+3);col('#0b4f8a');ls.forEach((l,j)=>{doc.textWithLink(l,L,y+9,{url:s.url});y+=12});y+=2})}
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);col(mute);doc.text(pt1(`${r.company||''}  -  AI survival field guide  -  Created by Bhavin Shah  -  AI-generated research, not financial advice`),L,H0-28);doc.text(`${i} / ${n}`,R0,H0-28,{align:'right'})}
+ return doc.output('blob');
+}
+async function exportPdf(){
+ const r=state.report,note=$('#copied');if(!r||!dl)return;
+ const btn=$('#pdfb');btn.disabled=true;note.textContent='Preparing PDF…';
+ try{await loadPdfLib();const blob=buildPdf(r,state.at);
+  const res=await dl.save({filename:`${keyOf(r.company||state.q)}-ai-survival-report.pdf`,data:blob});
+  note.textContent=res?.status==='delivered'?'PDF sent':'PDF saved'}
+ catch(e){note.textContent=e?.code==='declined'?'Download cancelled':e?.code==='rate_limited'?'A download prompt is already open':e?.code==='host_unavailable'?'This app cannot save files here; open the page in a browser':'Could not create the PDF'+(e?.message?': '+e.message:'');if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(e?.code)){dl=null;btn.hidden=true}}
+ finally{btn.disabled=false}
+}
+
 /* capabilities */
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch{}const b=document.getElementById('pdfb');if(b)b.hidden=!dl})();
 (async()=>{
  try{sample=await window.claude?.use?.('sample')}catch{}
  if(!sample)$('#capnote').textContent='Live research needs this page open on claude.ai while signed in. You can still browse saved assessments.';

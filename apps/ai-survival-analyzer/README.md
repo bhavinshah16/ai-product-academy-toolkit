@@ -14,6 +14,7 @@ A one-page web app version of the **AI Survival Analyzer** skill. Type a company
 `index.html` is a self-contained claude.ai artifact page. It uses two artifact capabilities:
 
 - `sample` with web search: the visitor's own Claude account runs the research, so there is no API key and no server cost
+- `downloads`: "Download PDF" builds a formatted, multi-page PDF of the report on screen (jsPDF, loaded on demand)
 - `db`: saves each report to a shared `reports` collection, so repeat lookups are instant and shareable (`…#company-name`)
 
 Claude returns structured JSON. The page computes the weighted score `S` and the baseline probability `P = 1/(1+e^(−1.8(S−3)))` in code. It caps judgment adjustments at ±15 points and rescales the outcome mix so it always sums to 100% and matches the model.
