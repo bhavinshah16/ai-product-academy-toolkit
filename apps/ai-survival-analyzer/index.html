@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI survival field guide</title>
+<meta name="claude:search" content="A field guide that rates whether a company survives a world where AI is ten times better. Type a company name and Claude researches it live, scores ten moat factors, and returns a conservation-status gauge, outcome odds, a 2030 pre-mortem and a survival strategy. Styled like a naturalist's specimen plate, with a shared collection of every company analyzed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ebf0);--mute:light-dark(#5a6070,#9aa1b0);
+--line:light-dark(#d9dce3,#2a303b);--soft:light-dark(#f4f5f8,#171b23);
+--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5aa6ec);
+--red2:light-dark(#e88a90,#a8464c);--blue2:light-dark(#8fb5d8,#2e5f8c);--grey:light-dark(#a9adb7,#5b6170);
+--paper:light-dark(#f7f3ea,#1d1b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--blue)}
+h1,h2,h3{font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.2vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+h3{font-size:19px;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.mute{color:var(--mute)}
+small,.small{font-size:14px}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 16px;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible,.row:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.link{border:0;background:none;color:var(--blue);padding:6px 4px;text-decoration:underline;min-height:0;font-weight:400}
+/* hero */
+header.hero{border-bottom:1px solid var(--line);padding:clamp(24px,4vw,56px) 0 32px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.kicker{font-style:italic;color:var(--red);margin:0 0 10px}
+.lede{font-size:18px;max-width:34em;margin:14px 0 22px}
+form.ask{display:flex;gap:10px;flex-wrap:wrap}
+form.ask input{flex:1 1 220px;font-size:17px;min-height:50px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+form.ask button{min-height:50px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.chips button{font-weight:400;border-color:var(--line);min-height:38px;padding:4px 12px;font-size:15px}
+.plate{position:relative}
+.plate svg{width:100%;height:auto;display:block}
+.gnum{text-align:center;margin-top:-6px}
+.gnum b{font-size:clamp(44px,7vw,72px);line-height:1;font-weight:700}
+.gnum .st{display:block;font-style:italic;color:var(--mute);margin-top:4px}
+#needle{transform-origin:200px 214px;transition:transform 1.6s cubic-bezier(.2,1.4,.4,1)}
+.searching #needle{animation:sniff 1.1s ease-in-out infinite alternate}
+@keyframes sniff{from{transform:rotate(-55deg)}to{transform:rotate(48deg)}}
+/* loading */
+.loading{padding:40px 0 60px;display:none}
+.loading.on{display:block}
+.ticker{font-size:clamp(22px,3vw,30px);font-style:italic;min-height:2.4em}
+.meter{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:18px 0 10px;max-width:640px}
+.meter i{display:block;height:100%;width:30%;background:var(--red);animation:slide 1.8s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.err{border-left:4px solid var(--red);background:var(--soft);padding:14px 18px;margin:24px 0;border-radius:4px}
+/* report */
+section{padding:clamp(32px,5vw,56px) 0;border-bottom:1px solid var(--line)}
+section.band{background:var(--soft)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px 18px;overflow-x:auto;white-space:nowrap;padding-top:10px;padding-bottom:10px;font-size:15px}
+.nav a{text-decoration:none;color:var(--ink);flex:none}
+.nav a:hover{color:var(--red)}
+@media(max-width:900px){.nav{position:static}}
+.verdict{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.verdict{grid-template-columns:minmax(0,1fr)}}
+.latin{font-style:italic;color:var(--mute);margin:6px 0 14px}
+.oneline{font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:12px 0 18px}
+.stamp{display:inline-block;border:3px solid currentColor;padding:6px 14px;font-weight:700;font-size:20px;transform:rotate(-6deg);border-radius:6px;letter-spacing:.02em;animation:stamp .5s .9s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-6deg) scale(2.6);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 24px;margin:22px 0 0}
+.facts div{border-top:1px solid var(--line);padding-top:8px}
+.facts b{display:block;font-size:22px}
+.obar{display:flex;height:46px;border-radius:6px;overflow:hidden;margin:10px 0 8px}
+.obar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;transition:flex-grow 1.2s ease;overflow:hidden;white-space:nowrap}
+.olegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 18px;font-size:14px}
+.olegend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;background:var(--c)}
+ul.tight{padding-left:1.2em;margin:8px 0}ul.tight li{margin:6px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 32px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.est{font-size:12px;color:var(--mute);font-style:italic}
+.pred h3{color:var(--blue)}
+.pred ul{list-style:none;padding:0;margin:0}
+.pred li{padding:8px 0;border-top:1px solid var(--line)}
+.pred li b{display:block}
+/* factors */
+.frow{display:grid;grid-template-columns:minmax(0,15em) 7.2em minmax(0,1fr);gap:4px 18px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+@media(max-width:700px){.frow{grid-template-columns:minmax(0,1fr) auto}.frow .ev{grid-column:1/-1}}
+.frow .nm b{display:block}
+.dots{display:flex;gap:4px;padding-top:4px}
+.dots i{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--ink);display:block;transition:background .4s}
+.dots i.on{background:var(--c)}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;width:0;background:var(--c,var(--blue));border-radius:6px;transition:width 1.1s cubic-bezier(.3,1,.4,1)}
+.math{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:26px}
+.math div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px}
+.math b{display:block;font-size:28px}
+.moats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 24px;margin-top:20px}
+.moats .tag{font-size:13px;color:var(--red);font-weight:600}
+/* fossils / news */
+.fossil{border-left:3px solid var(--blue);padding:4px 0 4px 16px}
+.bb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.bb{grid-template-columns:minmax(0,1fr)}}
+.bb>div{border-top:4px solid var(--c);padding-top:10px}
+.news{background:var(--paper);color:light-dark(#1c1a16,#e8e2d4);border:1px solid var(--line);padding:clamp(18px,3vw,32px);margin-top:28px;max-width:860px;box-shadow:0 2px 0 var(--line);transform:rotate(-.6deg)}
+.news .mast{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:3px double currentColor;padding-bottom:6px;margin-bottom:14px;font-size:14px}
+.news .mast b{font-size:22px}
+.news h3{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin-bottom:12px}
+.news p{columns:2 16em;column-gap:28px;margin:0}
+/* strategy */
+.paths .prow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 16px;padding:8px 0;align-items:center}
+@media(max-width:600px){.paths .prow{grid-template-columns:minmax(0,1fr)}}
+.paths .prow.pick b{color:var(--red)}
+.paths .prow small{grid-column:2;color:var(--mute)}
+@media(max-width:600px){.paths .prow small{grid-column:1}}
+.pick-card{border:2px solid var(--red);border-radius:10px;padding:18px 20px;margin:22px 0}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:18px}
+@media(max-width:760px){.timeline{grid-template-columns:minmax(0,1fr)}}
+.timeline>div{border-top:4px solid var(--blue);padding:12px 18px 0 0;position:relative}
+.timeline>div::before{content:"";position:absolute;top:-11px;left:0;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--blue)}
+.timeline h3{margin-top:10px}
+.sign{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.sign .ar{font-size:24px;line-height:1;font-weight:700}
+.src li{margin:4px 0;overflow-wrap:anywhere}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+/* collection */
+.drawer .row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:6px 16px;padding:12px 6px;border-top:1px solid var(--line);align-items:center;cursor:pointer;border-radius:4px}
+.drawer .row:hover{background:var(--bg)}
+.drawer .row small{display:block;color:var(--mute)}
+.drawer .row .pct{font-weight:700;font-size:20px;text-align:right}
+@media(max-width:560px){.drawer .row{grid-template-columns:minmax(0,1fr) 4em}.drawer .row .track{grid-column:1/-1;grid-row:2}}
+footer{padding:28px 0 48px;font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <p class="kicker">A field guide to companies in the age of 10x AI</p>
+   <h1>Will it survive when AI gets ten times better?</h1>
+   <p class="lede">Name a company. Claude researches it live, scores ten moat factors, gives it a conservation status, writes its 2030 obituary just in case, then prescribes a survival strategy.</p>
+   <form class="ask" id="ask">
+    <input id="q" name="q" autocomplete="off" placeholder="Company name, e.g. Duolingo" aria-label="Company name" maxlength="80">
+    <button class="primary" id="go" type="submit">Assess survival</button>
+   </form>
+   <div class="chips" id="chips"><span class="mute small">Try</span></div>
+   <p class="small mute" id="capnote">Each new assessment takes about 1–3 minutes of live research and uses your own Claude usage.</p>
+  </div>
+  <div class="plate" id="plate">
+   <svg viewBox="-16 0 432 252" role="img" aria-label="Survival gauge from critically endangered to least concern">
+    <g id="bands"></g>
+    <g id="needle"><line x1="200" y1="214" x2="200" y2="62" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="214" r="11" fill="currentColor"/></g>
+   </svg>
+   <div class="gnum"><b id="gval">?</b><span class="st" id="gst">Awaiting a specimen</span></div>
+  </div>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="loading" id="loading" aria-live="polite">
+  <p class="kicker" id="lname"></p>
+  <div class="ticker" id="ticker">Opening the specimen jar…</div>
+  <div class="meter"><i></i></div>
+  <p class="small mute"><span id="elapsed">0:00</span> elapsed · <span id="chars">0</span> characters of field notes received</p>
+  <button id="cancel" type="button">Cancel</button>
+ </div>
+ <div id="errbox"></div>
+</div>
+
+<main id="report"></main>
+
+<section class="band drawer" id="collection">
+ <div class="wrap">
+  <h2>The specimen collection</h2>
+  <p class="mute" id="colnote">Every company anyone has assessed here, ranked from thriving to doomed. Open one to read its report instantly.</p>
+  <div id="rows"></div>
+ </div>
+</section>
+
+<footer><div class="wrap">Assessments are AI-generated research, not financial advice. The survival model assumes frontier AI about 10x more capable and 10x cheaper within 3–5 years, with agents running multi-step work and software close to free to build. Check the sources before relying on any figure.</div></footer>
+
+<script>
+{
+const W=[20,12,10,10,10,10,8,8,6,6];
+const FN=[
+ ["Cognition substitution","Is the value something AI simply does? (inverse)"],
+ ["Proprietary data & rights","Exclusive, compounding data or licenses"],
+ ["Physical assets & fulfillment","Atoms, logistics, hardware, supply"],
+ ["Regulation, liability & trust","Licenses held, risk or capital borne"],
+ ["Network effects & distribution","Two-sided networks, owned channels"],
+ ["System of record & switching","Embedded data and painful rip-out"],
+ ["Pricing-model resilience","Usage or outcome pricing vs. seats"],
+ ["Agent disintermediation","Called by agents, or routed around?"],
+ ["Financial capacity","Cash, free cash flow, debt"],
+ ["AI execution & leadership","Shipping real AI, with urgency"]];
+const MO=[["atoms","Atoms"],["rights","Rights"],["trust","Trust"],["network","Network"],["embedment","Embedment"]];
+const PATHS=["AI-native rebuild","Reprice","Become the agent layer","Move down into the moat","Vertical narrowing","Roll-up / consolidation","Sell","Harvest","Full pivot"];
+const BANDS=[[0,30,"CR","Critically endangered","var(--red)"],[30,50,"EN","Endangered","var(--red2)"],[50,65,"VU","Vulnerable","var(--grey)"],[65,80,"NT","Near threatened","var(--blue2)"],[80,100,"LC","Least concern","var(--blue)"]];
+const TICK=["Reading the latest annual report…","Listening to the last earnings calls…","Counting the seats an agent could fill…","Asking whether a customer could just use an agent…","Measuring the moat with a very long stick…","Tracking AI-native predators and their funding…","Checking what the frontier labs could bundle…","Weighing cash, debt and runway…","Interviewing the bull…","Interviewing the bear…","Drafting the 2030 obituary, just in case…","Scoring ten factors, harshly…","Choosing a survival strategy…"];
+const TRY=["Chegg","Salesforce","Duolingo","UPS","Adobe","Zillow"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf=n=>String(n).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'company';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const num=(x,d)=>{const n=Number(x);return Number.isFinite(n)?n:d};
+const href=u=>/^https:\/\//i.test(String(u||''))?esc(u):'';
+const arr=x=>Array.isArray(x)?x:[];
+let state={q:'',key:'',report:null,at:0};
+let db=null,sample=null,ctrl=null,timer=null,rows=[];
+
+/* gauge */
+const CX=200,CY=214,R=165;
+const pt=(p,r)=>{const a=Math.PI*(1-p/100);return[CX+r*Math.cos(a),CY-r*Math.sin(a)]};
+$('#bands').innerHTML=BANDS.map(([a,b,ab,,c])=>{const[x1,y1]=pt(a+.6,R),[x2,y2]=pt(b-.6,R),[lx,ly]=pt((a+b)/2,R+30);
+ return `<path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="30"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}" font-family="Literata,serif">${ab}</text>`}).join('')
+ +`<text x="${CX-R}" y="246" text-anchor="middle" font-size="13" fill="currentColor" font-family="Literata,serif" font-style="italic">doomed</text><text x="${CX+R}" y="246" text-anchor="middle" font-size="13" fill="currentColor" font-family="Literata,serif" font-style="italic">thriving</text>`;
+const band=p=>BANDS.find(b=>p<b[1])||BANDS[4];
+function gauge(p){const n=$('#needle');if(p==null){n.style.transform='rotate(0deg)';$('#gval').textContent='?';$('#gst').textContent='Awaiting a specimen';return}
+ n.style.transform=`rotate(${-90+180*p/100}deg)`;$('#gval').textContent=p+'%';const b=band(p);$('#gst').textContent=b[3]+' · survival odds';$('#gval').style.color=b[4]}
+
+/* model */
+function compute(r){
+ const f=W.map((_,i)=>{const x=arr(r.factors).find(o=>num(o.id,0)===i+1)||arr(r.factors)[i]||{};return{score:clamp(Math.round(num(x.score,3)),1,5),evidence:x.evidence||''}});
+ const S=f.reduce((s,x,i)=>s+W[i]*x.score,0)/100;
+ const P=100/(1+Math.exp(-1.8*(S-3)));
+ const adjs=arr(r.adjustments).map(a=>({points:clamp(num(a.points,0),-15,15),reason:a.reason||''})).filter(a=>a.points);
+ const adj=clamp(adjs.reduce((s,a)=>s+a.points,0),-15,15);
+ const Pf=clamp(Math.round(P+adj),1,99);
+ const o=r.outcomes||{};let v=[num(o.thrives,0),num(o.diminished,0),num(o.acquired,0),num(o.perishes,0)].map(x=>Math.max(0,x));
+ let sum=v.reduce((a,b)=>a+b,0);if(!sum)v=[Pf/3,Pf/3,Pf/3,100-Pf],sum=100;
+ v=v.map(x=>x*100/sum);
+ let fixed=false;const sv=v[0]+v[1]+v[2];
+ if(Math.abs(sv-Pf)>3){fixed=true;const k=sv?Pf/sv:0;v=sv?[v[0]*k,v[1]*k,v[2]*k,100-Pf]:[Pf/3,Pf/3,Pf/3,100-Pf]}
+ const ro=v.slice(0,3).map(Math.round);ro.push(100-ro[0]-ro[1]-ro[2]);
+ if(ro[3]<0){ro[2]+=ro[3];ro[3]=0}
+ return{f,S,P,adjs,adj,Pf,o:ro,surv:ro[0]+ro[1]+ro[2],fixed};
+}
+
+function prompt(name){return `You are a top-tier VC and strategy partner. Assess whether the company "${name}" survives in a world where AI is 10x better than today, and what strategy it should pursue.
+
+Definition of "10x better AI" (3–5 year horizon): frontier models ~10x more capable and ~10x cheaper per task; agents reliably run multi-hour, multi-step workflows across software via APIs, MCP and computer use; code generation makes conventional software close to free to build (most UI/CRUD products clonable in weeks); personal and enterprise agents become a main interface so many users stop visiting websites/apps directly; robotics improves but lags software.
+
+RESEARCH DEEPLY with web search (aim for 15+ searches): what it sells and to whom (user vs payer), revenue, growth, segment mix, margins, FCF, cash, debt (for private companies: funding, last valuation, reported ARR), pricing model, headcount trend and layoffs, NRR/churn/customer counts, latest annual report AI risk factors, recent earnings-call commentary on AI, seats and pricing, shipped AI features vs announced, recent news, stock performance vs sector. Map competitors: incumbents, AI-native startups (with funding/traction), frontier labs/hyperscalers that could bundle this, and whether a customer could just have an agent do the job. If the name is ambiguous, pick the most likely company and say which in "resolvedAs". Mark any estimated figure with "estimate": true. Never invent figures: omit what you cannot find.
+
+SCORE 10 factors 1–5 (5 = best for survival). Be harsh; most companies are not 5s.
+1 Cognition substitution exposure (inverse): 5 = value isn't something AI reproduces; 1 = product is packaged cognition/labor AI does directly
+2 Proprietary data & rights: 5 = exclusive compounding data/licenses; 1 = public/commoditized
+3 Physical/atoms/fulfillment: 5 = owns real-world assets, logistics, hardware; 1 = pure software/information
+4 Regulatory, liability & trust: 5 = holds licenses, bears risk/capital, legally required; 1 = no barrier
+5 Network effects & distribution: 5 = strong two-sided network or owned distribution; 1 = agents route around it
+6 System of record & switching cost: 5 = deeply embedded core data/workflows; 1 = easy to replace
+7 Pricing-model resilience: 5 = usage/outcome/transaction pricing that grows with AI; 1 = per-seat on seats AI eliminates
+8 Disintermediation risk from agents: 5 = sits in the transaction or gets called by agents; 1 = lives off humans visiting a UI or search clicks
+9 Financial capacity to adapt: 5 = strong FCF, cash, low debt; 1 = burning cash, heavy debt
+10 AI execution & leadership: 5 = ships real AI products, AI-native talent, urgency; 1 = announcements without product
+Also score moat families 1–5: atoms, rights, trust, network, embedment.
+Weighted score uses weights 20,12,10,10,10,10,8,8,6,6% and baseline survival P = 1/(1+e^(-1.8(S-3))). Propose adjustments (total within ±15 points) only for things the formula misses, each with a reason. Give an outcome distribution in whole percents summing to 100 (thrives = AI is a net tailwind; diminished = independent but shrinking/cash cow; acquired = at a fair price; perishes = wind-down, distressed sale or irrelevance), consistent with P plus adjustments ≈ thrives+diminished+acquired.
+
+STRATEGY: rate the fit (1–5) of each of these 9 paths, pick a primary and a backup: ${PATHS.join('; ')}.
+
+Return ONLY one JSON object, no prose, no code fences, with exactly these keys:
+{"company":"official name","resolvedAs":"which entity, one sentence","ticker":"or empty","status":"public|private|subsidiary","sector":"short","oneLiner":"what it does, one sentence","verdict":"one punchy, specific sentence on its fate",
+"summary":["≤5 bullets, each one sentence"],
+"snapshot":[{"label":"Revenue","value":"$X (FY2025)","estimate":false}  // 8–10 rows: revenue, growth, gross margin, operating margin, FCF, cash/debt, headcount, pricing model, key products, valuation/market cap],
+"competitors":{"incumbents":[{"name":"","note":"≤15 words"}],"aiNatives":[{"name":"","note":"funding/traction"}],"labs":[{"name":"","note":""}],"diy":"one or two sentences"},
+"factors":[{"id":1,"score":3,"evidence":"1–2 sentences with specific facts"}  // all 10],
+"moats":{"atoms":1,"rights":1,"trust":1,"network":1,"embedment":1},
+"adjustments":[{"points":5,"reason":""}],
+"outcomes":{"thrives":0,"diminished":0,"acquired":0,"perishes":0},
+"likelyAcquirers":["name: rationale"],
+"confidence":"low|medium|high","confidenceNote":"one sentence on data completeness",
+"analogues":[{"name":"","fate":"how it fared","lesson":"what it implies here"}  // 1–3],
+"bull":["3–5 bullets"],"bear":["3–5 bullets"],
+"premortemHeadline":"a newspaper headline from 2030 announcing its demise","premortem":"one paragraph: it's 2030 and the company is gone, what happened?",
+"strategy":{"primary":"one of the 9 path names","backup":"one of the 9 path names","why":"tie to specific factor scores","stop":["what to stop doing"],"m12":["milestones"],"m24":["milestones"],"m36":["milestones"],"org":"org and talent changes","kill":["signals to switch to backup"],"fits":[{"path":"exact path name","fit":3,"note":"≤12 words"}  // all 9]},
+"signposts":[{"signal":"observable indicator","direction":"up|down","note":"why it would move the odds"}  // 5–8],
+"investorLens":"2–3 sentences: what the valuation implies and whether this view is more or less pessimistic than the market (public only; otherwise about the private valuation). Analysis, not advice.",
+"sources":[{"title":"","url":"https://..."}  // the pages you relied on]}`}
+
+function parse(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('no json');return JSON.parse(t.slice(a,b+1))}
+
+/* rendering */
+const li=x=>arr(x).map(s=>`<li>${esc(s)}</li>`).join('');
+function render(r,at){
+ const m=compute(r),b=band(m.surv);
+ const oc=[["Thrives","var(--blue)",m.o[0]],["Survives, diminished","var(--blue2)",m.o[1]],["Acquired","var(--grey)",m.o[2]],["Perishes","var(--red)",m.o[3]]];
+ const st=r.strategy||{};
+ const fits=PATHS.map(p=>{const x=arr(st.fits).find(f=>String(f.path||'').toLowerCase()===p.toLowerCase())||{};return{p,fit:clamp(num(x.fit,1),1,5),note:x.note||'',pick:String(st.primary||'').toLowerCase()===p.toLowerCase()}});
+ const comp=r.competitors||{};
+ const predCol=(t,l)=>`<div class="pred"><h3>${t}</h3><ul>${arr(l).map(x=>`<li><b>${esc(x.name)}</b>${esc(x.note)}</li>`).join('')||'<li class="mute">None found</li>'}</ul></div>`;
+ const srcs=arr(r.sources).filter(s=>href(s.url));
+ const date=at?new Date(at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
+ return `
+<nav class="nav"><div class="wrap scroll"><a href="#v-verdict">Verdict</a><a href="#v-notes">Field notes</a><a href="#v-pred">Predators</a><a href="#v-anat">Anatomy</a><a href="#v-fossil">Fossil record</a><a href="#v-bb">Bull, bear, obituary</a><a href="#v-plan">Survival plan</a><a href="#v-sign">Signposts</a><a href="#v-src">Sources</a></div></nav>
+<section id="v-verdict"><div class="wrap verdict">
+ <div>
+  <p class="kicker">Specimen · ${esc([r.sector,r.status,r.ticker].filter(Boolean).join(' · '))}</p>
+  <h2 style="font-size:clamp(34px,5vw,52px)">${esc(r.company||state.q)}</h2>
+  <p class="latin">${esc(r.oneLiner)}${r.resolvedAs?' '+esc(r.resolvedAs):''}</p>
+  <span class="stamp" style="color:${b[4]}">${esc(b[3])}</span>
+  <p class="oneline">${esc(r.verdict)}</p>
+  <ul class="tight">${li(r.summary)}</ul>
+ </div>
+ <div>
+  <h3>How it ends</h3>
+  <div class="obar">${oc.map(([n,c,v])=>`<div style="background:${c};flex-grow:${v}" title="${n}: ${v}%">${v>=8?v+'%':''}</div>`).join('')}</div>
+  <div class="olegend">${oc.map(([n,c,v])=>`<span style="--c:${c}">${n} ${v}%</span>`).join('')}</div>
+  ${arr(r.likelyAcquirers).length?`<p class="small"><b>Likely acquirers:</b> ${arr(r.likelyAcquirers).map(esc).join('; ')}</p>`:''}
+  <div class="facts">
+   <div><span class="small mute">Survival odds</span><b style="color:${b[4]}">${m.surv}%</b></div>
+   <div><span class="small mute">Recommended path</span><b>${esc(st.primary||'–')}</b></div>
+   <div><span class="small mute">Confidence</span><b>${esc(r.confidence||'–')}</b></div>
+  </div>
+  <p class="small mute">${esc(r.confidenceNote)}</p>
+  <div class="tools"><button type="button" id="copyv">Copy verdict</button><button type="button" id="fresh">Run a fresh assessment</button><span class="small mute" id="copied">${date?'Assessed '+esc(date):''}</span></div>
+ </div>
+</div></section>
+
+<section id="v-notes" class="band"><div class="wrap">
+ <h2>Field notes</h2><p class="mute">The vital statistics. Figures marked as estimates were not found in a primary source.</p>
+ <table class="stack"><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody>
+ ${arr(r.snapshot).map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.value)}${x.estimate?' <span class="est">estimate</span>':''}</td></tr>`).join('')}
+ </tbody></table>
+</div></section>
+
+<section id="v-pred"><div class="wrap">
+ <h2>Predators and rivals</h2><p class="mute">Who could eat its lunch once agents do the work.</p>
+ <div class="cols">${predCol('Incumbents',comp.incumbents)}${predCol('AI-native startups',comp.aiNatives)}${predCol('Frontier labs and hyperscalers',comp.labs)}
+ <div class="pred"><h3>Just ask an agent</h3><p>${esc(comp.diy)}</p></div></div>
+</div></section>
+
+<section id="v-anat" class="band"><div class="wrap">
+ <h2>Anatomy: ten survival traits</h2><p class="mute">Each trait scored 1–5, where 5 is best for survival. The bar shows its weighted pull on the overall score.</p>
+ ${m.f.map((x,i)=>{const c=x.score>=4?'var(--blue)':x.score<=2?'var(--red)':'var(--grey)';return `<div class="frow" style="--c:${c}">
+  <div class="nm"><b>${FN[i][0]}</b><span class="small mute">${FN[i][1]} · weight ${W[i]}%</span></div>
+  <div><div class="dots">${[1,2,3,4,5].map(k=>`<i class="${k<=x.score?'on':''}"></i>`).join('')}</div><div class="track"><i data-w="${x.score/5*100}"></i></div></div>
+  <div class="ev">${esc(x.evidence)}</div></div>`}).join('')}
+ <h3 style="margin-top:34px">Moat families</h3><p class="mute small">Most survivors are strong in at least two.</p>
+ <div class="moats">${MO.map(([k,n])=>{const s=clamp(num((r.moats||{})[k],1),1,5);return `<div style="--c:${s>=4?'var(--blue)':s<=2?'var(--red)':'var(--grey)'}"><b>${n}</b> ${s}/5 ${s>=4?'<span class="tag">strong</span>':''}<div class="track"><i data-w="${s*20}"></i></div></div>`}).join('')}</div>
+ <div class="math">
+  <div><span class="small mute">Weighted score S</span><b>${m.S.toFixed(2)}</b><span class="small mute">out of 5</span></div>
+  <div><span class="small mute">Formula odds</span><b>${Math.round(m.P)}%</b><span class="small mute">1/(1+e<sup>−1.8(S−3)</sup>)</span></div>
+  <div><span class="small mute">Judgment adjustments</span><b>${m.adj>0?'+':''}${Math.round(m.adj)} pts</b>${m.adjs.map(a=>`<span class="small" style="display:block">${a.points>0?'+':''}${a.points}: ${esc(a.reason)}</span>`).join('')}</div>
+  <div><span class="small mute">Final survival odds</span><b style="color:${b[4]}">${m.surv}%</b><span class="small mute">${m.fixed?'Outcome mix rescaled to match the model':'Thrives + diminished + acquired'}</span></div>
+ </div>
+</div></section>
+
+<section id="v-fossil"><div class="wrap">
+ <h2>The fossil record</h2><p class="mute">Companies that faced a similar shift, and how they fared.</p>
+ <div class="cols">${arr(r.analogues).map(a=>`<div class="fossil"><h3>${esc(a.name)}</h3><p>${esc(a.fate)}</p><p class="small"><i>Lesson:</i> ${esc(a.lesson)}</p></div>`).join('')}</div>
+</div></section>
+
+<section id="v-bb" class="band"><div class="wrap">
+ <h2>The bull, the bear, and the obituary</h2>
+ <div class="bb"><div style="--c:var(--blue)"><h3>Why it wins</h3><ul class="tight">${li(r.bull)}</ul></div><div style="--c:var(--red)"><h3>Why it dies</h3><ul class="tight">${li(r.bear)}</ul></div></div>
+ <article class="news"><div class="mast"><b>The 2030 Gazette</b><span>A pre-mortem · imagined, not reported</span></div>
+  <h3>${esc(r.premortemHeadline||'The end of '+(r.company||''))}</h3><p>${esc(r.premortem)}</p></article>
+</div></section>
+
+<section id="v-plan"><div class="wrap">
+ <h2>Survival plan: ${esc(st.primary||'')}</h2><p class="mute">All nine strategic paths, by fit. Backup: ${esc(st.backup||'none')}.</p>
+ <div class="paths">${fits.map(x=>`<div class="prow ${x.pick?'pick':''}" style="--c:${x.pick?'var(--red)':'var(--blue2)'}"><b>${esc(x.p)}${x.pick?' · chosen':''}</b><div class="track"><i data-w="${x.fit*20}"></i></div>${x.note?`<small>${esc(x.note)}</small>`:''}</div>`).join('')}</div>
+ <div class="pick-card"><h3>Why this path</h3><p>${esc(st.why)}</p>
+  <div class="cols"><div><h3>Stop doing</h3><ul class="tight">${li(st.stop)}</ul></div><div><h3>Kill criteria</h3><ul class="tight">${li(st.kill)}</ul></div></div></div>
+ <div class="timeline">${[["12 months",st.m12],["24 months",st.m24],["36 months",st.m36]].map(([t,l])=>`<div><h3>${t}</h3><ul class="tight">${li(l)}</ul></div>`).join('')}</div>
+ <h3 style="margin-top:26px">Org and talent</h3><p>${esc(st.org)}</p>
+</div></section>
+
+<section id="v-sign" class="band"><div class="wrap">
+ <h2>Signposts to watch</h2><p class="mute">Leading indicators that would move the odds.</p>
+ ${arr(r.signposts).map(s=>{const up=String(s.direction).toLowerCase()==='up';return `<div class="sign"><span class="ar" style="color:${up?'var(--blue)':'var(--red)'}" aria-label="${up?'raises odds':'lowers odds'}">${up?'↑':'↓'}</span><div><b>${esc(s.signal)}</b><br><span class="small">${esc(s.note)}</span></div></div>`}).join('')}
+ <h3 style="margin-top:30px">Investor lens</h3><p>${esc(r.investorLens)}</p><p class="small mute">Analysis, not financial advice.</p>
+</div></section>
+
+<section id="v-src"><div class="wrap">
+ <h2>Sources</h2>
+ ${srcs.length?`<ol class="src small">${srcs.map(s=>`<li><a href="${href(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ol>`:'<p class="mute">No sources were returned for this assessment, so treat its figures with extra caution.</p>'}
+</div></section>`;
+}
+
+function show(r,at,scroll){
+ state.report=r;state.at=at||Date.now();state.key=r._key||keyOf(r.company||state.q);snap();
+ const m=compute(r);
+ $('#report').innerHTML=render(r,state.at);
+ gauge(m.surv);
+ $('#copyv').onclick=async()=>{const st=r.strategy||{};const t=`${r.company}: ${m.surv}% odds of surviving 10x AI (${band(m.surv)[3]}). Thrives ${m.o[0]}% · Diminished ${m.o[1]}% · Acquired ${m.o[2]}% · Perishes ${m.o[3]}%. Recommended path: ${st.primary||'–'}. ${r.verdict||''}`;
+  try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copied'}catch{$('#copied').textContent=t}};
+ $('#fresh').onclick=()=>{$('#q').value=r.company||state.q;run(true)};
+ if(location.hash.slice(1)!==state.key)try{location.hash=state.key}catch{}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+'%';io.unobserve(e.target)}}),{threshold:.2});
+ document.querySelectorAll('#report .track i').forEach(i=>io.observe(i));
+ if(scroll)$('#plate').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* collection */
+function drawRows(){
+ const box=$('#rows');
+ if(!db){box.innerHTML='<p class="mute small">The shared collection is not available in this view.</p>';return}
+ if(!rows.length){box.innerHTML='<p class="mute">No specimens yet. Assess a company above to start the collection.</p>';return}
+ box.innerHTML=[...rows].sort((a,b)=>b.survival-a.survival).map(x=>{const b=band(x.survival);return `<div class="row" tabindex="0" role="button" data-k="${esc(x.key)}">
+  <div><b>${esc(x.name)}</b><small>${esc(b[3])} · ${esc(x.path||'')}</small></div><div class="track" style="--c:${b[4]}"><i style="width:${clamp(num(x.survival,0),0,100)}%"></i></div><span class="pct" style="color:${b[4]}">${clamp(num(x.survival,0),0,100)}%</span></div>`}).join('');
+}
+$('#rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)openKey(r.dataset.k,true)});
+$('#rows').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openKey(r.dataset.k,true)}});
+
+async function getSaved(k){if(!db)return null;try{const s=await db.doc('reports/'+k).get();if(!s.exists)return null;const d=s.data();return{r:JSON.parse(d.json),at:d.at}}catch{return null}}
+async function openKey(k,scroll){if(!k||k===state.key&&state.report)return scroll&&$('#plate').scrollIntoView({behavior:'smooth'});const s=await getSaved(k);if(s){$('#errbox').innerHTML='';state.q=s.r.company||k;$('#q').value=state.q;show(s.r,s.at,scroll)}}
+async function save(r){if(!db)return;const m=compute(r),k=r._key||keyOf(r.company||state.q);
+ try{await db.doc('reports/'+k).set({name:String(r.company||state.q).slice(0,80),key:k,survival:m.surv,path:String((r.strategy||{}).primary||'').slice(0,60),at:Date.now(),json:JSON.stringify(r)})}catch(e){console.warn('save failed',e)}
+}
+
+/* run */
+function loading(on,name){
+ $('#loading').classList.toggle('on',on);$('#plate').classList.toggle('searching',on);$('#go').disabled=on;
+ clearInterval(timer);
+ if(on){const t0=Date.now();let i=0;$('#lname').textContent='Assessing '+name;$('#ticker').textContent=TICK[0];$('#chars').textContent='0';$('#needle').style.transform='';$('#gval').textContent='…';$('#gval').style.color='';$('#gst').textContent='Sniffing out the evidence';
+  timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#elapsed').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s%6===0&&s)$('#ticker').textContent=TICK[++i%TICK.length]},1000)}
+}
+function fail(msg){$('#errbox').innerHTML=`<div class="err">${esc(msg)}</div>`;if(state.report)gauge(compute(state.report).surv);else gauge(null)}
+
+async function run(force){
+ const name=$('#q').value.trim();if(!name)return $('#q').focus();
+ state.q=name;snap();$('#errbox').innerHTML='';
+ if(!force){const s=await getSaved(keyOf(name));if(s){show(s.r,s.at,true);return}}
+ if(!sample){fail('Live research needs Claude, which is not available in this view. Open this page on claude.ai while signed in, or pick a company from the collection below.');return}
+ ctrl?.abort();ctrl=new AbortController();
+ loading(true,name);$('#loading').scrollIntoView({behavior:'smooth',block:'center'});
+ let ws=false;try{ws=!!(await sample.limits()).webSearch}catch{}
+ try{
+  const res=await sample(prompt(name),{webSearch:ws,modelTier:'complex',signal:ctrl.signal,onText:({text})=>{$('#chars').textContent=(text||'').length.toLocaleString()}});
+  let r;try{r=parse(res.text||'')}catch{throw{message:res.truncated?'The research ran too long and was cut off. Please try again.':'Claude answered in an unexpected format. Please try again.'}}
+  r._key=keyOf(name);
+  if(!arr(r.factors).length)throw{message:'The assessment came back without factor scores. Please try again.'};
+  const seen=new Set(arr(r.sources).map(s=>s.url));arr(res.sources).forEach(s=>{if(s&&href(s.url)&&!seen.has(s.url)){seen.add(s.url);(r.sources=arr(r.sources)).push({title:s.title,url:s.url})}});
+  if(!ws)r.confidenceNote=((r.confidenceNote||'')+' Web search was unavailable, so this assessment relies on Claude\u2019s background knowledge.').trim();
+  loading(false);show(r,Date.now(),true);save(r);
+ }catch(e){loading(false);
+  if(e?.name==='AbortError'||ctrl.signal.aborted)return fail('Assessment cancelled.');
+  if(e?.code==='not_granted')return fail('Claude access was not granted for this page, so it cannot research new companies. You can still browse the collection.');
+  if(e?.code==='rate_limited')return fail('You have hit your Claude usage limit for now. Try again a little later.');
+  fail(e?.message||'Something went wrong during the assessment. Please try again.')}
+}
+$('#ask').addEventListener('submit',e=>{e.preventDefault();run(false)});
+$('#cancel').addEventListener('click',()=>ctrl?.abort());
+$('#q').addEventListener('input',()=>{state.q=$('#q').value;snap()});
+$('#chips').insertAdjacentHTML('beforeend',TRY.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join(''));
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#q').value=b.dataset.t;run(false)}});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k&&k!==state.key)openKey(k,true)});
+
+/* state across reloads */
+function snap(){window.claude?.hot?.snapshot?.(()=>({q:state.q,report:state.report,at:state.at}))}
+function start(d){d=d||{};if(d.q){state.q=d.q;$('#q').value=d.q}if(d.report){try{show(d.report,d.at,false)}catch{}}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+drawRows();$('#rows').innerHTML='<p class="mute small">Opening the collection…</p>';
+
+/* capabilities */
+(async()=>{
+ try{sample=await window.claude?.use?.('sample')}catch{}
+ if(!sample)$('#capnote').textContent='Live research needs this page open on claude.ai while signed in. You can still browse saved assessments.';
+})();
+(async()=>{
+ try{db=await window.claude?.use?.('db')}catch{}
+ if(!db){drawRows();return}
+ const to=setTimeout(()=>{if(!rows.length)$('#rows').innerHTML='<p class="mute small">The collection is taking a while to load.</p>'},10000);
+ try{db.collection('reports').orderBy('at','desc').limit(200).onSnapshot(s=>{clearTimeout(to);rows=s.docs.map(d=>d.data()).filter(x=>x&&x.key);drawRows()},()=>{clearTimeout(to);$('#rows').innerHTML='<p class="mute small">The collection could not be loaded.</p>'})}catch{clearTimeout(to);drawRows()}
+ const k=location.hash.slice(1);if(k&&!state.report)openKey(k,false);
+})();
+}
+</script>
+</body>
+</html>
